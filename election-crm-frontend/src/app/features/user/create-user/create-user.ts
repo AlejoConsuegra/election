@@ -67,7 +67,7 @@ export class CreateUser implements OnInit {
         this.message.set('¡Usuario creado exitosamente!');
         this.isError.set(false);
         this.userForm.reset({ idRol: 2 });
-        setTimeout(() => this.router.navigate(['/dashboard']), 1500);
+        /* setTimeout(() => this.router.navigate(['/dashboard']), 1500); */
       },
       error: (err: any) => {
         this.isLoading.set(false);

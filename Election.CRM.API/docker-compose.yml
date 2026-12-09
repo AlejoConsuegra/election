@@ -7,7 +7,7 @@ services:
         ports:
             - '5070:5070'
         environment:
-            - ASPNETCORE_ENVIRONMENT=Development
+            - ASPNETCORE_ENVIRONMENT=Production
             - ASPNETCORE_URLS=http://+:5070
             - JwtSettings__SecretKey=${JWT_SECRET}
             - JwtSettings__Issuer=${JWT_ISSUER}
