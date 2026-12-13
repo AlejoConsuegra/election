@@ -1,9 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using Election.CRM.API.Common.Services;
 using Election.CRM.API.Common.DTOs;
 using Election.CRM.API.Data;
 using Election.CRM.API.Features.Ocasionale.DTOs;
 using Election.CRM.API.Features.Ocasionale.Validators;
-using Microsoft.EntityFrameworkCore;
 
 namespace Election.CRM.API.Features.Ocasionale;
 
@@ -121,13 +121,23 @@ public class OcasionaleService
         return ocasional;
     }
 
-    public async Task<OcasionaleDto> CreateOcasionalAsync(CreateOcasionaleRequest request)
+    public async Task<OcasionaleDto> CreateOcasionalAsync(CreateOcasionaleRequest request, string ipAddress)
     {
         // 1. Validar reglas de negocio
         await _validator.ValidateCreateAsync(request);
 
         // 2. Obtener el IdUser del líder autenticado
         var currentUserId = _currentUserService.UserId;
+
+        var user = await _context.Users
+            .Include(u => u.AsignacionZonas)
+                .ThenInclude(az => az.IdZonaNavigation)
+            .FirstOrDefaultAsync(u => u.Id == currentUserId);
+
+        if (user == null)
+        {
+            throw new InvalidOperationException("El usuario autenticado no es válido.");
+        }
 
         // 3. Crear el ocasional
         var ocasional = new Ocasionale
@@ -136,7 +146,8 @@ public class OcasionaleService
             Cedula = request.Cedula,
             IdZona = request.IdZona,
             IdUser = currentUserId,
-            CreatedAt = DateTime.Now
+            IpAddress = NormalizeIpAddress(ipAddress),
+            CreatedAt = DateTime.UtcNow
         };
 
         _context.Ocasionales.Add(ocasional);
@@ -168,5 +179,21 @@ public class OcasionaleService
 
         _context.Ocasionales.Remove(ocasional);
         await _context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Normaliza direcciones IP IPv6 mapeadas a IPv4 (ej: ::ffff:172.18.0.1 → 172.18.0.1)
+    /// </summary>
+    private static string NormalizeIpAddress(string ipAddress)
+    {
+        if (string.IsNullOrWhiteSpace(ipAddress))
+            return "unknown";
+
+        if (ipAddress.StartsWith("::ffff:", StringComparison.OrdinalIgnoreCase))
+        {
+            return ipAddress.Substring(7);
+        }
+
+        return ipAddress;
     }
 }

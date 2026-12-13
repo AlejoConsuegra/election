@@ -7,7 +7,7 @@
 
 param(
     [string]$RutaProyecto = "./Election.CRM.API",
-    [string]$RutaSalida = "./resultados_cc.csv"
+    [string]$RutaSalida = "./evidencias_mantenibilidad_cc/resultados_cc.csv"
 )
 
 # Palabras clave que incrementan la complejidad ciclomática

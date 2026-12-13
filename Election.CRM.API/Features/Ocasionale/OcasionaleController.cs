@@ -45,7 +45,10 @@ public class OcasionaleController : ControllerBase
     [EnableRateLimiting("write")]
     public async Task<IActionResult> Create([FromBody] CreateOcasionaleRequest request)
     {
-        var createdOcasional = await _ocasionaleService.CreateOcasionalAsync(request);
+        // Capturar la IP del cliente
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        var createdOcasional = await _ocasionaleService.CreateOcasionalAsync(request, ipAddress);
         return CreatedAtAction(nameof(GetById), new { id = createdOcasional.IdOcasional }, createdOcasional);
     }
 
