@@ -46,20 +46,20 @@ public class AuthService
         _currentUserService = currentUserService;
     }
 
-    public async Task<UserProfileDto> GetCurrentUserProfile()
+    public Task<UserProfileDto> GetCurrentUserProfile()
     {
         if (_currentUserService.UserId == 0)
         {
             throw new UnauthorizedAccessException("No se pudo identificar al usuario en el token.");
         }
 
-        return new UserProfileDto
+        return Task.FromResult(new UserProfileDto
         {
             Id = _currentUserService.UserId,
             Nombre = _currentUserService.Nombre,
             Email = _currentUserService.Email,
             Rol = _currentUserService.RoleName
-        };
+        });
     }
 
     public async Task<LoginResponseData> LoginAsync(LoginRequest request, string ipAddress)
